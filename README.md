@@ -1,3 +1,5 @@
+NOTE: This is not organized yet
+
 
 # AutoHGS Transient Sweep
 
