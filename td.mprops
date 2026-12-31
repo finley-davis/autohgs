@@ -1,0 +1,158 @@
+aquifer
+   
+!this is zone1: aquifer - all sediment options
+    k anisotropic
+!20m/day for all directions
+20, 20, 20
+    porosity
+    0.3
+    !
+    !----------
+    !ZONE: COMPRESSIBILITY
+    !
+    !  3.3d-8
+    specific storage
+    1E-005
+
+longitudinal dispersivity
+10 !m
+
+transverse dispersivity
+1
+
+vertical transverse dispersivity
+1
+
+
+
+unsaturated van genuchten functions
+    alpha
+    14.5
+    beta
+    2.68
+    residual saturation
+    0.04
+
+    minimum relative permeability
+    1e-10
+
+    table smoothness factor
+    1e-5
+
+    table minimum pressure
+    -1000.
+
+    generate tables from unsaturated functions
+
+	end functions 
+
+end material
+
+
+
+marsh
+   
+!****** The original values used before 2/5/2025:
+!    k anisotropic
+!0.5, 0.5, 0.5
+
+
+    k anisotropic
+3, 3, 3
+    porosity
+    0.5
+    !
+    !----------
+    !ZONE: COMPRESSIBILITY
+    !
+    !  3.3d-8
+    specific storage
+    1E-004
+
+longitudinal dispersivity
+10 !m
+
+transverse dispersivity
+1
+
+vertical transverse dispersivity
+1
+
+
+
+unsaturated van genuchten functions
+    alpha
+    8
+    beta
+    1.8
+    residual saturation
+    0.07
+
+    minimum relative permeability
+    1e-10
+
+    table smoothness factor
+    1e-5
+
+    table minimum pressure
+    -1000.
+
+    generate tables from unsaturated functions
+
+	end functions 
+
+end material
+
+
+
+
+
+
+! +++++++++++++ NEW MATERIAL +++++++++++++++++
+forest
+   
+    k anisotropic
+15, 15, 15
+    porosity
+    0.4
+    !
+    !----------
+    !ZONE: COMPRESSIBILITY
+    !
+    !  3.3d-8
+    specific storage
+    1E-005
+
+longitudinal dispersivity
+10 !m
+
+transverse dispersivity
+1
+
+vertical transverse dispersivity
+1
+
+
+
+unsaturated van genuchten functions
+    alpha
+    12
+    beta
+    2.2
+    residual saturation
+    0.05
+
+    minimum relative permeability
+    1e-10
+
+    table smoothness factor
+    1e-5
+
+    table minimum pressure
+    -1000.
+
+    generate tables from unsaturated functions
+
+	end functions 
+
+end material

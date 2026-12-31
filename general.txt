@@ -1,0 +1,10 @@
+hgs_sweep/
+  template.grok
+  config.py            # prefix, elevation values, paths, max_workers
+  hgs_utils.py         # make_case(), run_case() helpers, importable
+  run_sweep.py         # generates cases and runs grok/phgs
+  postprocess.py       # PyTecplot: load output, export figures, extract arrays
+  summarize.py         # pandas/matplotlib: combine results across cases
+  sweep/               # generated output, never hand-edited
+  figures/
+  results/

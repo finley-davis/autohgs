@@ -1,0 +1,54 @@
+!name of surface mat., grok loads w read properties for given zone
+marsh
+
+!starts table of fric. coeff. for overland flow
+time varying friction
+!marsh friction at t = 0, rougher than forest
+0 7e-6
+
+!close fric. table for marsh
+end
+!start rill storage setting
+rill storage height
+!rill storage height is 1 cm; water shallower is treated as held in microtopgraghy and doesn't flow laterally, but can still infiltrate
+0.01 
+!spreading of solute along surface flow direction
+longitudinal dispersivity
+!meters
+10
+!spreading of solute perp. to flow
+transverse dispersivity
+!meters
+1
+!solute exchange across surface/subsurface interface
+coupling dispersivity
+1
+!Distance over which flow and solute are exchanged between the surface domain and the top of the porous medium
+coupling length
+1.0e-2
+
+  
+end material
+
+forest
+
+time varying friction
+0 2e-6
+
+end
+rill storage height
+0.01
+longitudinal dispersivity
+10
+transverse dispersivity
+1
+coupling dispersivity
+1
+coupling length
+1.0e-2
+
+  
+end material
+
+
+

@@ -1,0 +1,391 @@
+template
+end title
+
+Generate variable rectangles
+!Can keep this the same for now
+55
+include x_cor.txt
+2
+include y_cor.txt
+
+!this is the z-component
+generate layers interactive
+	base elevation
+	elevation constant
+	-10
+	end
+
+	new layer
+		layer name
+		layer1
+		proportional sublayering
+!total layers
+		12
+!thickness of each layer
+		0.3
+		0.4
+		0.6
+		0.7
+		0.8
+		0.9
+		0.9
+		1
+		1
+		1.1
+		1.2
+		1.3
+!this is for DEM
+        ! Elevation from raster file 
+        ! milford_neck.asc
+!bounds of different zones
+!new elev. for Virginia site
+		Elevation from xz pairs
+!this is creek boundary
+		-20 $z_creek
+!marsh boundary
+		100 $z_marsh
+!transition 
+		200 $z_trans
+!upland
+		250 $z_upland
+		end
+!this will give me a grid	
+	end
+
+
+end
+end grid generation
+
+mesh to tecplot
+!rename to something else, mesh...
+mesh_domain_1m.dat
+! skip on
+!----------------------solver parameters
+units: kilogram-metre-day
+finite difference mode
+do transport
+transient flow
+unsaturated
+
+dual nodes for surface flow
+! impermeable matrix
+!Remove negative coefficients
+compute underrelaxation factor
+! mass balance output scientific format
+
+! advective solute exchange only
+
+!adjust specified head by density
+
+!*******************special control for newtone iterations
+
+maximum timestep multiplier
+1.3
+
+! maximum timestep
+! 10 
+
+head control
+1
+
+newton maximum iterations
+20
+
+newton iteration control
+15
+
+initial timestep
+0.00001
+
+auto save on
+365
+
+! ************ species #1 ************
+solute
+name
+tds
+relative concentration
+1		cmax
+1025
+affects fluid properties
+
+free-solution diffusion coefficient
+8.64E-6     !m^2/day
+end solute
+!_______________________properties
+use domain type
+porous media
+
+clear chosen elements
+choose elements all
+!this is for the aquifer, the model already knows thatr everything not defined is for this
+new zone
+1
+
+!change these elev. since this was changed up top
+clear chosen elements
+choose elements block by layer
+!this is defining marsh zone (Changing xbounds)
+-20 99.9
+!disregard this, this is something w y-axis
+-1e20 1e20
+-1e20 1e20
+!this is telling model which layers the marsh is (z-axis)
+10, 12 
+new zone
+2
+!this is telling us which porous media parameters are being used for this zone
+
+
+clear chosen elements
+choose elements block by layer
+!thisis forest zone
+100 1e20
+-1e20 1e20
+-1e20 1e20
+11, 12
+new zone
+3
+
+
+!-------------------------------
+!this is surface domain now
+use domain type
+surface
+
+clear chosen faces
+choose faces top
+!marsh zone
+new zone
+1
+
+clear chosen faces
+choose faces top block
+!forest zone
+100 1e20
+-1e20 1e20
+-1e20 1e20 
+new zone
+2
+
+!-----------------------------------
+
+
+!------------------------------------
+use domain type
+porous media
+
+properties file
+!porous media
+td.mprops
+
+clear chosen zones
+choose zone number
+1
+read properties
+aquifer
+
+clear chosen zones
+choose zone number
+2
+read properties
+marsh
+
+clear chosen zones
+choose zone number
+3
+read properties
+forest
+
+!----------------------------------------
+use domain type
+surface
+
+properties file
+!surface properties
+td.oprops
+
+clear chosen zones
+choose zone number
+1
+read properties
+marsh
+
+clear chosen zones
+choose zone number
+2
+read properties
+forest
+
+
+!wiriting to tecplot
+K to tecplot
+!can rname thjis
+fin_conds.dat
+
+! skip on
+!-------------------------------------------------------
+!end building domains
+!------------------------------------------------------
+
+!*************   Boundary conditions    ******************
+use domain type
+surface
+! -------------------- apply a sea level BC on the offshore nodes of the surface domain
+clear chosen nodes
+clear chosen faces
+choose nodes x plane
+!sea BC
+-20
+.0001
+create node set
+sea
+boundary condition
+!BC type is head, can change to flux but don't
+type
+head
+node set 
+sea
+!stable surface head in place of tides
+time value table
+! 0.90 0.94 !-----0.94: this is placeholder for head at creek boundary; got this bc marsh should be inundated 2x day
+
+!this is tides; tides.txt for steadystate and tides_surge.txt for transient
+include tides_surge.txt 
+
+end
+interpolate
+end
+
+! On the same set of nodes, apply a saltwater (relative) concentration
+
+specified concentration
+!max conc.
+1
+!min conc.: apply this BC on side wall
+!seawater salinity
+0.0 1e20 1.0d0 !changed tmie from 0.90 to 0.0
+
+
+!defining upland boundary
+! ---------- Apply a constant flux (for transient simulations) or head (for st st) BC on the back wall (upland vertical) with freshwater concentration
+use domain type
+porous media
+clear chosen nodes
+clear chosen faces
+!********12/23/2026 change starts here. I am doing this to solve odd intrusion issue
+choose nodes x plane
+250
+0.0001
+create node set
+land
+
+!*******12/23/2026 changed to above
+!choose nodes block  
+!anywhere x=250m, apply this head
+!250 250
+!-1e20 1e20
+!-1e20 1e20
+
+! ********** Head BC
+!  create node set 
+!  land 
+!  boundary condition 
+!  type
+!  head
+!  node set 
+!  land 
+!  time value table
+!  0 1.03 !changed this 12/23/2026, trying to solve odd salinity issue. Try 0 next
+!  end 
+!  end  
+!  specified concentration
+!  1
+!  0 1e20 0d0
+
+! ********** Flux BC
+
+create face set 
+land 
+boundary condition 
+type
+flux 
+name
+land_influx
+face set 
+land 
+time value table
+0 0.0011 !dannielle's is 0.12; my oriingal was 0.0011
+end 
+end  
+specified concentration
+1
+0 1e20 0.0d0
+
+! ---------- Apply a constant head BC on the sea wall (upland vertical) with saltwater concentration (open boundary)
+
+clear chosen nodes
+clear chosen faces
+choose nodes x plane
+-20
+.0001
+create node set
+sea_wall
+
+!this is writing this data to sea head file
+nodal function z to file
+sea_head.txt
+!Z	value
+-10	1.2 !this was calcualted from equivalent freshwater head equation
+ $z_creek    0.94	!this was given, surface head boundary; We came up w this. Anytime this is changed I have to change above head
+end
+
+boundary condition
+type
+head
+node set 
+sea_wall
+time file table
+0.0 sea_head.txt
+end
+interpolate
+end
+
+specified concentration
+1
+0 1e20 1.0d0
+
+
+!--------Set output times
+! for trnasient surge sim., may need better time resolution (ex: 1 day) to see how changes happen in this time
+output times
+  include ./fin_lse_output_times.txt 
+
+end
+
+!for transient run, uncomment this stuff. Copy over to new file
+! =========== initial conditions
+use domain type
+porous media
+clear chosen nodes
+choose nodes all
+restart file for heads
+$restart_dir/templateo.head.asv  !Need for transient CHANGE (12/30)
+restart file for concentrations
+$restart_dir/templateo.conc.asv	!Need 	transient CHANGE (12/30)
+
+!------------------------------------
+!meeting dec20, 2026-----------------
+!------------------------------------
+!cahnge ^^^ to salinity from my steady state end result. Change droughtoi.head.asv and droughtoi.conc.asv
+!run w tides but no surge until sim is eq. w/ BCs
+!keep this for transient run, don't need 100 days
+!
+!find how to calc. flux values potentially. You might be able to check on tecplot after running steady state; variable is q__something_x. tools -> probe to create time series slot
+!flux will stay same on back but cahnge everythwere else
+!
+!mention that I didn't have steady states last time next time I meet w holly
+!
+!flux: 
+!
+!really low k values at virginia, thisn influence where SW inundates and causes inundation for extended time periods (a few days is reasonable)
